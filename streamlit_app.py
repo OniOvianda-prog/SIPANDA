@@ -262,7 +262,7 @@ with st.sidebar:
 
     st.divider()
     st.caption("Versi Cloud • Terhubung ke Google Sheets")
-    st.caption("Tema hijau khaki Satpol PP")
+    st.caption("Created By Oni Ovianda,S.H")
 
 laws = get_laws()
 acts = get_activities(laws)
