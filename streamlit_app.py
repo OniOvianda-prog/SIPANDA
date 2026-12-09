@@ -60,6 +60,8 @@ div[data-testid="stForm"] [data-testid="stFileUploader"] button svg {fill:#fffff
 div[data-testid="stDownloadButton"] > button {background:#526b43 !important; color:#ffffff !important; border:0 !important;}
 div[data-testid="stDownloadButton"] > button:hover {background:#344d36 !important; color:#ffffff !important;}
 div[data-testid="stDownloadButton"] > button * {color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;}
+[data-testid="stVegaLiteChart"] {background:transparent !important; border:1px solid #d5d9ce !important; border-radius:12px !important; padding:12px !important;}
+[data-testid="stVegaLiteChart"] canvas, [data-testid="stVegaLiteChart"] svg {background:transparent !important; filter:invert(0.88) hue-rotate(180deg) !important;}
 </style>
 """, unsafe_allow_html=True)
 
