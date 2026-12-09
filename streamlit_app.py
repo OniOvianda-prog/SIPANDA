@@ -3,7 +3,7 @@ from streamlit_gsheets import GSheetsConnection
 from pathlib import Path
 from datetime import date, datetime
 import pandas as pd
-import io, zipfile
+import io
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
@@ -41,7 +41,6 @@ small {color:#6f7a6b;}
 </style>
 """, unsafe_allow_html=True)
 
-# Koneksi Google Sheets
 gs_conn = st.connection("gsheets", type=GSheetsConnection)
 
 LAW_COLS = ["id", "jenis", "nomor", "tahun", "tentang"]
@@ -83,7 +82,6 @@ def get_activities(laws_df=None):
             df[num_col] = pd.to_numeric(df[num_col], errors="coerce").fillna(0).astype(int)
         for flt_col in ["anggaran", "realisasi_keuangan"]:
             df[flt_col] = pd.to_numeric(df[flt_col], errors="coerce").fillna(0.0)
-        
         if laws_df is not None and not laws_df.empty:
             law_map = {
                 int(r["id"]): f"{r['jenis']} No. {r['nomor']} Tahun {r['tahun']} — {r['tentang']}"
@@ -97,7 +95,6 @@ def get_activities(laws_df=None):
             df["regulasi"] = df.apply(map_reg, axis=1)
         else:
             df["regulasi"] = df["regulasi"].fillna("Belum ditautkan").replace("", "Belum ditautkan")
-
         return df.sort_values(by=["tanggal", "id"], ascending=[False, False]).reset_index(drop=True)
     except Exception:
         return pd.DataFrame(columns=ACT_COLS)
@@ -173,10 +170,14 @@ def make_pdf(df, year, period_name):
     t = Table(data, repeatRows=1, colWidths=[58, 130, 85, 190, 48, 60, 85, 85])
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#526b43")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 7), ("GRID", (0, 0), (-1, -1), .35, colors.HexColor("#cbd4c4")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 7),
+        ("GRID", (0, 0), (-1, -1), .35, colors.HexColor("#cbd4c4")),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f1f4ec")]),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6)
     ]))
     story.append(t)
     doc.build(story)
@@ -211,3 +212,5 @@ if page == "Dashboard":
         period = st.selectbox("Periode laporan", ["Tahunan", "Bulanan", "Triwulan", "Semester"])
     with c3:
         if period == "Bulanan":
+            st.selectbox("Bulan", list(range(1, 13)), index=date.today().month - 1, key="filter_month")
+        elif period == "Triwulan":
