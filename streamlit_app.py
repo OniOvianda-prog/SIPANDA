@@ -57,6 +57,9 @@ small {color:#6f7a6b !important;}
 div.stButton > button p, div[data-testid="stFormSubmitButton"] > button p {color:#ffffff !important;}
 div[data-testid="stForm"] [data-testid="stFileUploader"] button, div[data-testid="stForm"] [data-testid="stFileUploader"] button * {color:#ffffff !important; border-color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;}
 div[data-testid="stForm"] [data-testid="stFileUploader"] button svg {fill:#ffffff !important; color:#ffffff !important;}
+div[data-testid="stDownloadButton"] > button {background:#526b43 !important; color:#ffffff !important; border:0 !important;}
+div[data-testid="stDownloadButton"] > button:hover {background:#344d36 !important; color:#ffffff !important;}
+div[data-testid="stDownloadButton"] > button * {color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;}
 </style>
 """, unsafe_allow_html=True)
 
