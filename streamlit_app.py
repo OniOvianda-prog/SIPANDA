@@ -312,6 +312,22 @@ if page == "Dashboard":
     with b:
         st.metric("Realisasi kegiatan", total, f"{(total/target_keg*100 if target_keg else 0):.1f}% dari target")
         st.metric("Sisa anggaran", rupiah(max(anggaran - real, 0)))
+    st.markdown("### Grafik Ringkasan")
+    g1, g2 = st.columns(2)
+    with g1:
+        st.caption("Pagu vs Realisasi Anggaran (Rp)")
+        df_anggaran = pd.DataFrame({
+            "Kategori": ["Total Anggaran", "Realisasi"],
+            "Jumlah": [anggaran, real]
+        }).set_index("Kategori")
+        st.bar_chart(df_anggaran, color="#526b43")
+    with g2:
+        st.caption("Target vs Capaian Peserta")
+        df_peserta = pd.DataFrame({
+            "Kategori": ["Target Peserta", "Peserta Hadir"],
+            "Jumlah": [target, peserta]
+        }).set_index("Kategori")
+        st.bar_chart(df_peserta, color="#526b43")
     st.markdown("### Kegiatan terbaru")
     if acts.empty:
         st.info("Belum ada kegiatan. Mulai dengan menambahkan data melalui menu Input Kegiatan.")
