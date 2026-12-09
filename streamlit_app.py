@@ -291,7 +291,7 @@ if page == "Dashboard":
     total = len(filtered)
     peserta = int(filtered["peserta"].fillna(0).sum()) if total else 0
     target = int(filtered["target_peserta"].fillna(0).sum()) if total else 0
-    anggaran = float(filtered["anggaran"].fillna(0).sum()) if total else 0
+    anggaran = float(filtered["anggaran"].fillna(0).max()) if total else 0
     real = float(filtered["realisasi_keuangan"].fillna(0).sum()) if total else 0
     cols = st.columns(4)
     metrics = [
