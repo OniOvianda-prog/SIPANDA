@@ -54,6 +54,9 @@ div[data-testid="stForm"] label, div[data-testid="stForm"] p, .stApp label, .stA
 div[data-testid="stForm"] input, div[data-testid="stForm"] textarea, div[data-testid="stForm"] [data-baseweb="select"] > div {background-color:#f9faf7 !important; color:#1f2e23 !important; border-color:#cbd4c4 !important;}
 [data-testid="stAlert"] p {color:#1f2e23 !important;}
 small {color:#6f7a6b !important;}
+div.stButton > button p, div[data-testid="stFormSubmitButton"] > button p {color:#ffffff !important;}
+[data-testid="stFileUploader"] button {color:#ffffff !important; border-color:#ffffff !important;}
+[data-testid="stFileUploader"] button svg {fill:#ffffff !important; color:#ffffff !important;}
 </style>
 """, unsafe_allow_html=True)
 
