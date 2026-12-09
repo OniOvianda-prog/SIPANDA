@@ -261,7 +261,7 @@ with st.sidebar:
                     st.error("Kata sandi salah.")
 
     st.divider()
-    st.caption("Versi Cloud • Terhubung ke Google Sheets")
+    st.caption("Terhubung ke Google Sheets")
     st.caption("Created By Oni Ovianda,S.H")
 
 laws = get_laws()
