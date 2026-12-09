@@ -233,7 +233,33 @@ with st.sidebar:
         st.markdown(f'<div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">{sidebar_logos}</div>', unsafe_allow_html=True)
     st.markdown("## SIPANDA")
     st.caption("Satpol PP Kabupaten Bulungan")
-    page = st.radio("NAVIGASI", ["Dashboard", "Input Kegiatan", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"])
+
+    if "is_admin" not in st.session_state:
+        st.session_state.is_admin = False
+
+    if st.session_state.is_admin:
+        menu_list = ["Dashboard", "Input Kegiatan", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"]
+    else:
+        menu_list = ["Dashboard", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"]
+
+    page = st.radio("NAVIGASI", menu_list)
+    st.divider()
+
+    if st.session_state.is_admin:
+        st.success("Mode: Admin Aktif")
+        if st.button("Keluar (Logout Admin)", use_container_width=True):
+            st.session_state.is_admin = False
+            st.rerun()
+    else:
+        with st.expander("Login Admin"):
+            pwd = st.text_input("Kata Sandi", type="password", key="admin_pwd_input")
+            if st.button("Masuk Admin", use_container_width=True):
+                if pwd == st.secrets.get("admin_password", "Bulungan2026!"):
+                    st.session_state.is_admin = True
+                    st.rerun()
+                else:
+                    st.error("Kata sandi salah.")
+
     st.divider()
     st.caption("Versi Cloud • Terhubung ke Google Sheets")
     st.caption("Tema hijau khaki Satpol PP")
@@ -285,8 +311,7 @@ if page == "Dashboard":
         st.info("Belum ada kegiatan. Mulai dengan menambahkan data melalui menu Input Kegiatan.")
     else:
         st.dataframe(acts[["tanggal", "nama", "lokasi", "regulasi", "peserta", "anggaran", "realisasi_keuangan"]].head(8), use_container_width=True, hide_index=True)
-
-elif page == "Input Kegiatan":
+elif page == "Input Kegiatan" and st.session_state.is_admin:
     st.markdown('<div class="section-title">Tambah kegiatan sosialisasi</div>', unsafe_allow_html=True)
     if laws.empty:
         st.warning("Tambahkan data Perda/Perkada terlebih dahulu pada menu Daftar Perda & Perkada. Kegiatan tetap dapat disimpan tanpa tautan regulasi.")
@@ -354,63 +379,66 @@ elif page == "Data Kegiatan":
         if q:
             view = view[view.astype(str).apply(lambda col: col.str.contains(q, case=False, na=False)).any(axis=1)]
         st.dataframe(view[["id", "tanggal", "nama", "lokasi", "jenis_kegiatan", "regulasi", "peserta", "target_peserta", "anggaran", "realisasi_keuangan", "catatan"]], use_container_width=True, hide_index=True)
-        st.markdown("### Detail / hapus data")
-        ids = view["id"].astype(int).tolist()
-        if ids:
-            chosen = st.selectbox("Pilih ID kegiatan", ids)
-            rec = view[view.id == chosen].iloc[0]
-            st.write(f"**{rec['nama']}** • {rec['tanggal']}")
-            if rec.get("foto") and (APP_DIR / str(rec["foto"])).exists():
-                st.image(str(APP_DIR / str(rec["foto"])), width=360)
-            if st.button("Hapus kegiatan terpilih", type="secondary"):
-                remaining_acts = acts[acts["id"] != int(chosen)].copy()
-                save_activities(remaining_acts)
-                st.success("Data kegiatan dihapus dari Google Sheets.")
-                st.rerun()
+        if st.session_state.is_admin:
+            st.markdown("### Detail / hapus data")
+            ids = view["id"].astype(int).tolist()
+            if ids:
+                chosen = st.selectbox("Pilih ID kegiatan", ids)
+                rec = view[view.id == chosen].iloc[0]
+                st.write(f"**{rec['nama']}** • {rec['tanggal']}")
+                if rec.get("foto") and (APP_DIR / str(rec["foto"])).exists():
+                    st.image(str(APP_DIR / str(rec["foto"])), width=360)
+                if st.button("Hapus kegiatan terpilih", type="secondary"):
+                    remaining_acts = acts[acts["id"] != int(chosen)].copy()
+                    save_activities(remaining_acts)
+                    st.success("Data kegiatan dihapus dari Google Sheets.")
+                    st.rerun()
 
 elif page == "Daftar Perda & Perkada":
     st.markdown('<div class="section-title">Master data regulasi</div>', unsafe_allow_html=True)
-    with st.form("law_form", clear_on_submit=True):
-        a, b = st.columns(2)
-        with a:
-            jenis = st.selectbox("Jenis regulasi", ["Perda", "Perkada (Perbup)", "Perkada lainnya"])
-            nomor = st.text_input("Nomor")
-            tahun = st.text_input("Tahun", value=str(date.today().year))
-        with b:
-            tentang = st.text_input("Tentang / judul regulasi")
-        save = st.form_submit_button("Tambah regulasi", use_container_width=True)
-        if save:
-            if not tentang.strip():
-                st.error("Judul regulasi wajib diisi.")
-            else:
-                next_law_id = int(laws["id"].max()) + 1 if not laws.empty else 1
-                new_law = pd.DataFrame([{
-                    "id": next_law_id,
-                    "jenis": jenis,
-                    "nomor": nomor.strip(),
-                    "tahun": tahun.strip(),
-                    "tentang": tentang.strip()
-                }])
-                updated_laws = pd.concat([laws, new_law], ignore_index=True)
-                save_laws(updated_laws)
-                st.success("Regulasi ditambahkan ke Google Sheets.")
-                st.rerun()
+    if st.session_state.is_admin:
+        with st.form("law_form", clear_on_submit=True):
+            a, b = st.columns(2)
+            with a:
+                jenis = st.selectbox("Jenis regulasi", ["Perda", "Perkada (Perbup)", "Perkada lainnya"])
+                nomor = st.text_input("Nomor")
+                tahun = st.text_input("Tahun", value=str(date.today().year))
+            with b:
+                tentang = st.text_input("Tentang / judul regulasi")
+            save = st.form_submit_button("Tambah regulasi", use_container_width=True)
+            if save:
+                if not tentang.strip():
+                    st.error("Judul regulasi wajib diisi.")
+                else:
+                    next_law_id = int(laws["id"].max()) + 1 if not laws.empty else 1
+                    new_law = pd.DataFrame([{
+                        "id": next_law_id,
+                        "jenis": jenis,
+                        "nomor": nomor.strip(),
+                        "tahun": tahun.strip(),
+                        "tentang": tentang.strip()
+                    }])
+                    updated_laws = pd.concat([laws, new_law], ignore_index=True)
+                    save_laws(updated_laws)
+                    st.success("Regulasi ditambahkan ke Google Sheets.")
+                    st.rerun()
     st.markdown("### Regulasi terdaftar")
     if laws.empty:
         st.info("Belum ada regulasi.")
     else:
         st.dataframe(laws[["id", "jenis", "nomor", "tahun", "tentang"]], use_container_width=True, hide_index=True)
-        delid = st.selectbox("Pilih ID regulasi untuk dihapus", laws.id.astype(int).tolist())
-        if st.button("Hapus regulasi terpilih"):
-            remaining_laws = laws[laws["id"] != int(delid)].copy()
-            save_laws(remaining_laws)
-            if not acts.empty:
-                acts_copy = acts.copy()
-                acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
-                acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
-                save_activities(acts_copy)
-            st.success("Regulasi dihapus. Data kegiatan tetap tersimpan.")
-            st.rerun()
+        if st.session_state.is_admin:
+            delid = st.selectbox("Pilih ID regulasi untuk dihapus", laws.id.astype(int).tolist())
+            if st.button("Hapus regulasi terpilih"):
+                remaining_laws = laws[laws["id"] != int(delid)].copy()
+                save_laws(remaining_laws)
+                if not acts.empty:
+                    acts_copy = acts.copy()
+                    acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
+                    acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
+                    save_activities(acts_copy)
+                st.success("Regulasi dihapus. Data kegiatan tetap tersimpan.")
+                st.rerun()
 
 elif page == "Laporan & Ekspor":
     st.markdown('<div class="section-title">Laporan dan ekspor data</div>', unsafe_allow_html=True)
@@ -449,8 +477,8 @@ elif page == "Laporan & Ekspor":
 elif page == "Petunjuk":
     st.markdown('<div class="section-title">Petunjuk penggunaan SIPANDA</div>', unsafe_allow_html=True)
     st.markdown("""
-    1. **Daftar Perda & Perkada**: Tambahkan terlebih dahulu regulasi yang akan disosialisasikan agar dapat ditautkan pada setiap kegiatan.
-    2. **Input Kegiatan**: Catat pelaksanaan kegiatan sosialisasi beserta jumlah peserta, anggaran, dan realisasi keuangan. Data otomatis tersimpan permanen di **Google Sheets**.
-    3. **Data Kegiatan**: Gunakan fitur pencarian untuk memfilter kegiatan tertentu atau menghapus entri yang keliru.
-    4. **Laporan & Ekspor**: Pilih tahun dan periode pelaporan, lalu unduh rekapitulasi dalam format **Excel** atau **PDF** siap cetak.
+    1. **Mode Pengunjung (Publik)**: Masyarakat dan pimpinan dapat langsung melihat ringkasan capaian, mencari data kegiatan, melihat daftar regulasi, serta mengunduh laporan Excel/PDF tanpa perlu login.
+    2. **Mode Admin**: Klik **Login Admin** di bilah kiri dan masukkan kata sandi untuk mengakses menu **Input Kegiatan**, menambah **Daftar Perda & Perkada**, serta menghapus data yang keliru.
+    3. **Penyimpanan Permanen**: Seluruh data yang diinput otomatis tersimpan ke **Google Sheets** Satpol PP Kabupaten Bulungan.
     """)
+
