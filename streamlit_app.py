@@ -55,8 +55,8 @@ div[data-testid="stForm"] input, div[data-testid="stForm"] textarea, div[data-te
 [data-testid="stAlert"] p {color:#1f2e23 !important;}
 small {color:#6f7a6b !important;}
 div.stButton > button p, div[data-testid="stFormSubmitButton"] > button p {color:#ffffff !important;}
-[data-testid="stFileUploader"] button, [data-testid="stFileUploader"] button * {color:#ffffff !important; border-color:#ffffff !important;}
-[data-testid="stFileUploader"] button svg {fill:#ffffff !important; color:#ffffff !important;}
+div[data-testid="stForm"] [data-testid="stFileUploader"] button, div[data-testid="stForm"] [data-testid="stFileUploader"] button * {color:#ffffff !important; border-color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;}
+div[data-testid="stForm"] [data-testid="stFileUploader"] button svg {fill:#ffffff !important; color:#ffffff !important;}
 </style>
 """, unsafe_allow_html=True)
 
