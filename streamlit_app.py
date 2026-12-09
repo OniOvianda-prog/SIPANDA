@@ -3,6 +3,7 @@ from streamlit_gsheets import GSheetsConnection
 from pathlib import Path
 from datetime import date, datetime
 import pandas as pd
+import altair as alt
 import io
 import base64
 from reportlab.lib import colors
