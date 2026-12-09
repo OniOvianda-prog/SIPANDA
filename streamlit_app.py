@@ -184,6 +184,7 @@ def make_pdf(df, year, period_name):
     buff.seek(0)
     return buff.getvalue()
 
+
 st.markdown("""
 <div class="hero">
  <div class="eyebrow">Satuan Polisi Pamong Praja</div>
@@ -214,3 +215,37 @@ if page == "Dashboard":
         if period == "Bulanan":
             st.selectbox("Bulan", list(range(1, 13)), index=date.today().month - 1, key="filter_month")
         elif period == "Triwulan":
+            st.selectbox("Triwulan", [1, 2, 3, 4], key="filter_quarter")
+        elif period == "Semester":
+            st.selectbox("Semester", [1, 2], key="filter_semester")
+    filtered = period_filter(acts, period, year)
+    total = len(filtered)
+    peserta = int(filtered["peserta"].fillna(0).sum()) if total else 0
+    target = int(filtered["target_peserta"].fillna(0).sum()) if total else 0
+    anggaran = float(filtered["anggaran"].fillna(0).sum()) if total else 0
+    real = float(filtered["realisasi_keuangan"].fillna(0).sum()) if total else 0
+    cols = st.columns(4)
+    metrics = [
+        ("Jumlah kegiatan", f"{total}", "kegiatan tercatat"),
+        ("Jumlah peserta", f"{peserta:,}".replace(",", "."), f"Target {target:,}".replace(",", ".")),
+        ("Anggaran", rupiah(anggaran), "total anggaran"),
+        ("Realisasi keuangan", rupiah(real), f"{(real/anggaran*100 if anggaran else 0):.1f}% dari anggaran")
+    ]
+    for col, (lab, val, hint) in zip(cols, metrics):
+        with col:
+            st.markdown(f'<div class="metric"><div class="label">{lab}</div><div class="value">{val}</div><div class="hint">{hint}</div></div>', unsafe_allow_html=True)
+    st.markdown("### Capaian kegiatan")
+    target_keg = int(filtered["target_kegiatan"].fillna(0).sum()) if total else 0
+    a, b = st.columns(2)
+    with a:
+        st.metric("Target kegiatan", target_keg)
+        st.metric("Capaian peserta", f"{peserta:,}".replace(",", "."), f"{(peserta/target*100 if target else 0):.1f}% dari target")
+    with b:
+        st.metric("Realisasi kegiatan", total, f"{(total/target_keg*100 if target_keg else 0):.1f}% dari target")
+        st.metric("Sisa anggaran", rupiah(max(anggaran - real, 0)))
+    st.markdown("### Kegiatan terbaru")
+    if acts.empty:
+        st.info("Belum ada kegiatan. Mulai dengan menambahkan data melalui menu Input Kegiatan.")
+    else:
+        st.dataframe(acts[["tanggal", "nama", "lokasi", "regulasi", "peserta", "anggaran", "realisasi_keuangan"]].head(8), use_container_width=True, hide_index=True)
+
