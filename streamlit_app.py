@@ -24,8 +24,8 @@ html, body, [class*="css"] {font-family:'DM Sans',sans-serif; color:#263b2c;}
 .block-container {padding-top:1.35rem; padding-bottom:2rem; max-width:1500px;}
 [data-testid="stSidebar"] {background:#263b2c;}
 [data-testid="stSidebar"] * {color:#f5f6ef !important;}
-.hero {background:linear-gradient(115deg,#263b2c,#526b43);padding:26px 30px;border-radius:20px;color:#fff;margin-bottom:20px;box-shadow:0 10px 28px #243b2b22;}
-.hero h1 {font-size:30px;font-weight:800;margin:0 0 5px 0;color:#fff !important;}
+.hero {background:linear-gradient(115deg,#263b2c,#526b43);padding:26px 30px;border-radius:20px;color:#ffffff !important;margin-bottom:20px;box-shadow:0 10px 28px #243b2b22;}
+.hero h1 {font-size:32px;font-weight:800;margin:0 0 5px 0;color:#ffffff !important;}
 .hero p {margin:0;color:#e5eadc !important;font-size:14px;}
 .eyebrow {font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d6dfc9 !important;font-weight:700;}
 .metric {background:#fff;border:1px solid #e1e7d9;border-radius:16px;padding:17px 19px;box-shadow:0 5px 16px #243b2b0b;min-height:112px;}
@@ -33,11 +33,13 @@ html, body, [class*="css"] {font-family:'DM Sans',sans-serif; color:#263b2c;}
 .metric .value {font-size:27px;font-weight:800;color:#2c4430 !important;margin-top:6px;}
 .metric .hint {font-size:11px;color:#8b9586 !important;margin-top:2px;}
 .section-title {font-size:19px;font-weight:800;color:#2c4430 !important;margin:8px 0 12px;}
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] > div {color:#526b43 !important; font-weight:800 !important;}
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {color:#2c4430 !important; font-weight:600 !important;}
 div.stButton > button, div[data-testid="stFormSubmitButton"] > button {background:#526b43 !important;color:#ffffff !important;border:0;border-radius:10px;font-weight:700;padding:.55rem 1rem;}
 div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {background:#344d36 !important;color:#ffffff !important;border:0;}
 .stTabs [data-baseweb="tab"] {font-weight:700;color:#526b43 !important;}
 div[data-testid="stForm"] {background:#ffffff !important;padding:18px;border-radius:16px;border:1px solid #d5decb;}
-div[data-testid="stForm"] label, div[data-testid="stForm"] p, .stApp label, .stApp h1, .stApp h2, .stApp h3 {color:#263b2c !important; font-weight:600;}
+div[data-testid="stForm"] label, div[data-testid="stForm"] p, .stApp label, .stApp h2, .stApp h3 {color:#263b2c !important; font-weight:600;}
 div[data-testid="stForm"] input, div[data-testid="stForm"] textarea, div[data-testid="stForm"] [data-baseweb="select"] > div {background-color:#f9faf7 !important; color:#1f2e23 !important; border-color:#cbd4c4 !important;}
 [data-testid="stAlert"] p {color:#1f2e23 !important;}
 small {color:#6f7a6b !important;}
