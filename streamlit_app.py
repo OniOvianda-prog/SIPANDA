@@ -249,3 +249,171 @@ if page == "Dashboard":
     else:
         st.dataframe(acts[["tanggal", "nama", "lokasi", "regulasi", "peserta", "anggaran", "realisasi_keuangan"]].head(8), use_container_width=True, hide_index=True)
 
+elif page == "Input Kegiatan":
+    st.markdown('<div class="section-title">Tambah kegiatan sosialisasi</div>', unsafe_allow_html=True)
+    if laws.empty:
+        st.warning("Tambahkan data Perda/Perkada terlebih dahulu pada menu Daftar Perda & Perkada. Kegiatan tetap dapat disimpan tanpa tautan regulasi.")
+    law_opts = {"— Tidak ditautkan —": None}
+    for _, r in laws.iterrows():
+        law_opts[f"{r['jenis']} No. {r['nomor']} Tahun {r['tahun']} — {r['tentang']}"] = int(r["id"])
+    with st.form("activity_form", clear_on_submit=True):
+        a, b = st.columns(2)
+        with a:
+            nama = st.text_input("Nama kegiatan *", placeholder="Contoh: Sosialisasi Perda tentang Ketertiban Umum")
+            tanggal = st.date_input("Tanggal kegiatan", value=date.today(), format="DD/MM/YYYY")
+            lokasi = st.text_input("Lokasi kegiatan")
+            jenis = st.selectbox("Bentuk kegiatan", ["Sosialisasi langsung", "Penyuluhan", "Rapat koordinasi", "Kampanye / publikasi", "Lainnya"])
+            law_label = st.selectbox("Perda / Perkada terkait", list(law_opts.keys()))
+        with b:
+            peserta = st.number_input("Jumlah peserta hadir", min_value=0, step=1)
+            target_peserta = st.number_input("Target peserta", min_value=0, step=1)
+            target_kegiatan = st.number_input("Target jumlah kegiatan dalam periode", min_value=0, step=1)
+            anggaran = st.number_input("Anggaran (Rp)", min_value=0.0, step=100000.0, format="%.0f")
+            realisasi = st.number_input("Realisasi keuangan (Rp)", min_value=0.0, step=100000.0, format="%.0f")
+        catatan = st.text_area("Catatan / uraian kegiatan")
+        foto = st.file_uploader("Dokumentasi foto (JPG / PNG)", type=["jpg", "jpeg", "png"])
+        submitted = st.form_submit_button("Simpan kegiatan", use_container_width=True)
+        if submitted:
+            if not nama.strip():
+                st.error("Nama kegiatan wajib diisi.")
+            else:
+                foto_path = ""
+                if foto:
+                    safe_name = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{Path(foto.name).name}"
+                    dest = UPLOAD_DIR / safe_name
+                    dest.write_bytes(foto.getbuffer())
+                    foto_path = str(Path("dokumentasi") / safe_name)
+                next_id = int(acts["id"].max()) + 1 if not acts.empty else 1
+                selected_law_id = law_opts[law_label]
+                regulasi_str = law_label if selected_law_id is not None else "Belum ditautkan"
+                new_row = pd.DataFrame([{
+                    "id": next_id,
+                    "tanggal": tanggal.isoformat(),
+                    "nama": nama.strip(),
+                    "lokasi": lokasi,
+                    "jenis_kegiatan": jenis,
+                    "law_id": selected_law_id if selected_law_id is not None else "",
+                    "regulasi": regulasi_str,
+                    "peserta": int(peserta),
+                    "target_peserta": int(target_peserta),
+                    "target_kegiatan": int(target_kegiatan),
+                    "anggaran": float(anggaran),
+                    "realisasi_keuangan": float(realisasi),
+                    "catatan": catatan,
+                    "foto": foto_path
+                }])
+                updated_acts = pd.concat([acts, new_row], ignore_index=True)
+                save_activities(updated_acts)
+                st.success("Kegiatan berhasil disimpan secara permanen ke Google Sheets.")
+                st.rerun()
+
+elif page == "Data Kegiatan":
+    st.markdown('<div class="section-title">Basis data kegiatan</div>', unsafe_allow_html=True)
+    if acts.empty:
+        st.info("Belum ada data kegiatan.")
+    else:
+        q = st.text_input("Cari nama kegiatan, lokasi, atau regulasi")
+        view = acts.copy()
+        if q:
+            view = view[view.astype(str).apply(lambda col: col.str.contains(q, case=False, na=False)).any(axis=1)]
+        st.dataframe(view[["id", "tanggal", "nama", "lokasi", "jenis_kegiatan", "regulasi", "peserta", "target_peserta", "anggaran", "realisasi_keuangan", "catatan"]], use_container_width=True, hide_index=True)
+        st.markdown("### Detail / hapus data")
+        ids = view["id"].astype(int).tolist()
+        if ids:
+            chosen = st.selectbox("Pilih ID kegiatan", ids)
+            rec = view[view.id == chosen].iloc[0]
+            st.write(f"**{rec['nama']}** • {rec['tanggal']}")
+            if rec.get("foto") and (APP_DIR / str(rec["foto"])).exists():
+                st.image(str(APP_DIR / str(rec["foto"])), width=360)
+            if st.button("Hapus kegiatan terpilih", type="secondary"):
+                remaining_acts = acts[acts["id"] != int(chosen)].copy()
+                save_activities(remaining_acts)
+                st.success("Data kegiatan dihapus dari Google Sheets.")
+                st.rerun()
+
+elif page == "Daftar Perda & Perkada":
+    st.markdown('<div class="section-title">Master data regulasi</div>', unsafe_allow_html=True)
+    with st.form("law_form", clear_on_submit=True):
+        a, b = st.columns(2)
+        with a:
+            jenis = st.selectbox("Jenis regulasi", ["Perda", "Perkada (Perbup)", "Perkada lainnya"])
+            nomor = st.text_input("Nomor")
+            tahun = st.text_input("Tahun", value=str(date.today().year))
+        with b:
+            tentang = st.text_input("Tentang / judul regulasi")
+        save = st.form_submit_button("Tambah regulasi", use_container_width=True)
+        if save:
+            if not tentang.strip():
+                st.error("Judul regulasi wajib diisi.")
+            else:
+                next_law_id = int(laws["id"].max()) + 1 if not laws.empty else 1
+                new_law = pd.DataFrame([{
+                    "id": next_law_id,
+                    "jenis": jenis,
+                    "nomor": nomor.strip(),
+                    "tahun": tahun.strip(),
+                    "tentang": tentang.strip()
+                }])
+                updated_laws = pd.concat([laws, new_law], ignore_index=True)
+                save_laws(updated_laws)
+                st.success("Regulasi ditambahkan ke Google Sheets.")
+                st.rerun()
+    st.markdown("### Regulasi terdaftar")
+    if laws.empty:
+        st.info("Belum ada regulasi.")
+    else:
+        st.dataframe(laws[["id", "jenis", "nomor", "tahun", "tentang"]], use_container_width=True, hide_index=True)
+        delid = st.selectbox("Pilih ID regulasi untuk dihapus", laws.id.astype(int).tolist())
+        if st.button("Hapus regulasi terpilih"):
+            remaining_laws = laws[laws["id"] != int(delid)].copy()
+            save_laws(remaining_laws)
+            if not acts.empty:
+                acts_copy = acts.copy()
+                acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
+                acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
+                save_activities(acts_copy)
+            st.success("Regulasi dihapus. Data kegiatan tetap tersimpan.")
+            st.rerun()
+
+elif page == "Laporan & Ekspor":
+    st.markdown('<div class="section-title">Laporan dan ekspor data</div>', unsafe_allow_html=True)
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        year = st.selectbox("Tahun laporan", list(range(date.today().year, date.today().year - 6, -1)), key="rep_year")
+    with c2:
+        period = st.selectbox("Jenis periode", ["Tahunan", "Bulanan", "Triwulan", "Semester"], key="rep_period")
+    with c3:
+        if period == "Bulanan":
+            st.selectbox("Bulan", list(range(1, 13)), index=date.today().month - 1, key="filter_month")
+        elif period == "Triwulan":
+            st.selectbox("Triwulan", [1, 2, 3, 4], key="filter_quarter")
+        elif period == "Semester":
+            st.selectbox("Semester", [1, 2], key="filter_semester")
+    rep_df = period_filter(acts, period, year)
+    st.dataframe(rep_df[["tanggal", "nama", "lokasi", "regulasi", "peserta", "target_peserta", "anggaran", "realisasi_keuangan"]], use_container_width=True, hide_index=True)
+    col_dl1, col_dl2 = st.columns(2)
+    with col_dl1:
+        st.download_button(
+            "Unduh Rekap Excel (.xlsx)",
+            data=make_excel(rep_df, laws),
+            file_name=f"Rekap_SIPANDA_{period}_{year}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            use_container_width=True
+        )
+    with col_dl2:
+        st.download_button(
+            "Unduh Laporan PDF (.pdf)",
+            data=make_pdf(rep_df, year, period),
+            file_name=f"Laporan_SIPANDA_{period}_{year}.pdf",
+            mime="application/pdf",
+            use_container_width=True
+        )
+
+elif page == "Petunjuk":
+    st.markdown('<div class="section-title">Petunjuk penggunaan SIPANDA</div>', unsafe_allow_html=True)
+    st.markdown("""
+    1. **Daftar Perda & Perkada**: Tambahkan terlebih dahulu regulasi yang akan disosialisasikan agar dapat ditautkan pada setiap kegiatan.
+    2. **Input Kegiatan**: Catat pelaksanaan kegiatan sosialisasi beserta jumlah peserta, anggaran, dan realisasi keuangan. Data otomatis tersimpan permanen di **Google Sheets**.
+    3. **Data Kegiatan**: Gunakan fitur pencarian untuk memfilter kegiatan tertentu atau menghapus entri yang keliru.
+    4. **Laporan & Ekspor**: Pilih tahun dan periode pelaporan, lalu unduh rekapitulasi dalam format **Excel** atau **PDF** siap cetak.
+    """)
