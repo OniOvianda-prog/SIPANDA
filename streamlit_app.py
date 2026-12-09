@@ -232,7 +232,7 @@ with st.sidebar:
     if sidebar_logos:
         st.markdown(f'<div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">{sidebar_logos}</div>', unsafe_allow_html=True)
     st.markdown("## SIPANDA")
-    st.caption("Satpol PP Kabupaten Bulungan")
+    st.caption("Satuan Polisi Pamong Praja Kabupaten Bulungan")
 
     if "is_admin" not in st.session_state:
         st.session_state.is_admin = False
@@ -479,6 +479,6 @@ elif page == "Petunjuk":
     st.markdown("""
     1. **Mode Pengunjung (Publik)**: Masyarakat dan pimpinan dapat langsung melihat ringkasan capaian, mencari data kegiatan, melihat daftar regulasi, serta mengunduh laporan Excel/PDF tanpa perlu login.
     2. **Mode Admin**: Klik **Login Admin** di bilah kiri dan masukkan kata sandi untuk mengakses menu **Input Kegiatan**, menambah **Daftar Perda & Perkada**, serta menghapus data yang keliru.
-    3. **Penyimpanan Permanen**: Seluruh data yang diinput otomatis tersimpan ke **Google Sheets** Satpol PP Kabupaten Bulungan.
+    3. **Penyimpanan Permanen**: Seluruh data yang diinput otomatis tersimpan ke **Google Sheets** Satuan Polisi Pamong Praja Kabupaten Bulungan.
     """)
 
