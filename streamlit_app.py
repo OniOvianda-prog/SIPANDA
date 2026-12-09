@@ -322,15 +322,27 @@ if page == "Dashboard":
         df_anggaran = pd.DataFrame({
             "Kategori": ["Total Anggaran", "Realisasi"],
             "Jumlah": [anggaran, real]
-        }).set_index("Kategori")
-        st.bar_chart(df_anggaran, color="#526b43")
+        })
+        chart_anggaran = alt.Chart(df_anggaran).mark_bar(color="#526b43", size=70).encode(
+            x=alt.X("Kategori:N", sort=None, title=None, axis=alt.Axis(labelAngle=0, labelLimit=200)),
+            y=alt.Y("Jumlah:Q", title=None)
+        ).configure_axis(
+            labelAngle=0
+        ).properties(height=280)
+        st.altair_chart(chart_anggaran, use_container_width=True)
     with g2:
         st.caption("Target vs Capaian Peserta")
         df_peserta = pd.DataFrame({
             "Kategori": ["Target Peserta", "Peserta Hadir"],
             "Jumlah": [target, peserta]
-        }).set_index("Kategori")
-        st.bar_chart(df_peserta, color="#526b43")
+        })
+        chart_peserta = alt.Chart(df_peserta).mark_bar(color="#526b43", size=70).encode(
+            x=alt.X("Kategori:N", sort=None, title=None, axis=alt.Axis(labelAngle=0, labelLimit=200)),
+            y=alt.Y("Jumlah:Q", title=None)
+        ).configure_axis(
+            labelAngle=0
+        ).properties(height=280)
+        st.altair_chart(chart_peserta, use_container_width=True)
     st.markdown("### Kegiatan terbaru")
     if acts.empty:
         st.info("Belum ada kegiatan. Mulai dengan menambahkan data melalui menu Input Kegiatan.")
