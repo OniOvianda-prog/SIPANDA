@@ -4,6 +4,7 @@ from pathlib import Path
 from datetime import date, datetime
 import pandas as pd
 import io
+import base64
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
@@ -14,7 +15,17 @@ APP_DIR = Path(__file__).parent
 UPLOAD_DIR = APP_DIR / "dokumentasi"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
-st.set_page_config(page_title="SIPANDA — Rekap Sosialisasi", page_icon="🛡️", layout="wide")
+st.set_page_config(
+    page_title="SIPANDA — Rekap Sosialisasi",
+    page_icon="logo_satpolpp.png.png" if (APP_DIR / "logo_satpolpp.png.png").exists() else "🛡️",
+    layout="wide"
+)
+
+def get_img_base64(filename):
+    path = APP_DIR / filename
+    if path.exists():
+        return base64.b64encode(path.read_bytes()).decode()
+    return ""
 
 st.markdown("""
 <style>
@@ -190,17 +201,38 @@ def make_pdf(df, year, period_name):
     return buff.getvalue()
 
 
-st.markdown("""
-<div class="hero">
- <div class="eyebrow">Satuan Polisi Pamong Praja</div>
- <h1>SIPANDA</h1>
- <p>Sistem Informasi Pelaporan dan Administrasi Sosialisasi Perda &amp; Perkada</p>
+b64_bulungan = get_img_base64("logo_bulungan.png.png")
+b64_satpol = get_img_base64("logo_satpolpp.png.png")
+
+logo_html = ""
+if b64_bulungan:
+    logo_html += f'<img src="data:image/png;base64,{b64_bulungan}" style="height:68px; width:auto; object-fit:contain;">'
+if b64_satpol:
+    logo_html += f'<img src="data:image/png;base64,{b64_satpol}" style="height:68px; width:auto; object-fit:contain;">'
+
+st.markdown(f"""
+<div class="hero" style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+ <div style="display:flex; align-items:center; gap:14px;">
+  {logo_html}
+ </div>
+ <div>
+  <div class="eyebrow">Pemerintah Kabupaten Bulungan • Satuan Polisi Pamong Praja</div>
+  <h1>SIPANDA</h1>
+  <p>Sistem Informasi Pelaporan dan Administrasi Sosialisasi Perda &amp; Perkada</p>
+ </div>
 </div>
 """, unsafe_allow_html=True)
 
 with st.sidebar:
-    st.markdown("## 🛡️ SIPANDA")
-    st.caption("Pusat kendali kegiatan sosialisasi")
+    c_logo1, c_logo2 = st.columns(2)
+    with c_logo1:
+        if (APP_DIR / "logo_bulungan.png.png").exists():
+            st.image(str(APP_DIR / "logo_bulungan.png.png"), use_container_width=True)
+    with c_logo2:
+        if (APP_DIR / "logo_satpolpp.png.png").exists():
+            st.image(str(APP_DIR / "logo_satpolpp.png.png"), use_container_width=True)
+    st.markdown("## SIPANDA")
+    st.caption("Satpol PP Kabupaten Bulungan")
     page = st.radio("NAVIGASI", ["Dashboard", "Input Kegiatan", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"])
     st.divider()
     st.caption("Versi Cloud • Terhubung ke Google Sheets")
