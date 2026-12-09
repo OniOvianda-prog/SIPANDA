@@ -224,13 +224,13 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 with st.sidebar:
-    c_logo1, c_logo2 = st.columns(2)
-    with c_logo1:
-        if (APP_DIR / "logo_bulungan.png.png").exists():
-            st.image(str(APP_DIR / "logo_bulungan.png.png"), use_container_width=True)
-    with c_logo2:
-        if (APP_DIR / "logo_satpolpp.png.png").exists():
-            st.image(str(APP_DIR / "logo_satpolpp.png.png"), use_container_width=True)
+    sidebar_logos = ""
+    if b64_bulungan:
+        sidebar_logos += f'<img src="data:image/png;base64,{b64_bulungan}" style="height:64px; width:auto; object-fit:contain;">'
+    if b64_satpol:
+        sidebar_logos += f'<img src="data:image/png;base64,{b64_satpol}" style="height:64px; width:auto; object-fit:contain;">'
+    if sidebar_logos:
+        st.markdown(f'<div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">{sidebar_logos}</div>', unsafe_allow_html=True)
     st.markdown("## SIPANDA")
     st.caption("Satpol PP Kabupaten Bulungan")
     page = st.radio("NAVIGASI", ["Dashboard", "Input Kegiatan", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"])
