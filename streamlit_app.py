@@ -131,6 +131,28 @@ def save_laws(df):
 def save_activities(df):
     out = df[ACT_COLS].copy() if not df.empty else pd.DataFrame(columns=ACT_COLS)
     gs_conn.update(worksheet="activities", data=out)
+USER_COLS = ["username", "password", "role"]
+
+def get_users():
+    try:
+        df = gs_conn.read(worksheet="Users", ttl=0)
+        if df is None or df.empty:
+            return pd.DataFrame(columns=USER_COLS)
+        df = df.dropna(how="all")
+        for c in USER_COLS:
+            if c not in df.columns:
+                df[c] = ""
+        df = df[USER_COLS]
+        df["username"] = df["username"].astype(str).str.strip()
+        df["password"] = df["password"].astype(str).str.strip()
+        df["role"] = df["role"].astype(str).str.strip()
+        return df.reset_index(drop=True)
+    except Exception:
+        return pd.DataFrame(columns=USER_COLS)
+
+def save_users(df):
+    out = df[USER_COLS].copy() if not df.empty else pd.DataFrame(columns=USER_COLS)
+    gs_conn.update(worksheet="Users", data=out)
 
 def rupiah(v):
     try:
@@ -232,6 +254,15 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+if "is_admin" not in st.session_state:
+    st.session_state.is_admin = False
+if "username" not in st.session_state:
+    st.session_state.username = ""
+if "role" not in st.session_state:
+    st.session_state.role = ""
+
 with st.sidebar:
     sidebar_logos = ""
     if b64_bulungan:
@@ -243,31 +274,39 @@ with st.sidebar:
     st.markdown("## SIPANDA")
     st.caption("Satuan Polisi Pamong Praja Kabupaten Bulungan")
 
-    if "is_admin" not in st.session_state:
-        st.session_state.is_admin = False
-
-    if st.session_state.is_admin:
+    if st.session_state.logged_in:
         menu_list = ["Dashboard", "Input Kegiatan", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"]
+        if st.session_state.role == "admin":
+            menu_list.append("Kelola Akun")
     else:
         menu_list = ["Dashboard", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"]
 
     page = st.radio("NAVIGASI", menu_list)
     st.divider()
 
-    if st.session_state.is_admin:
-        st.success("Mode: Admin Aktif")
-        if st.button("Keluar (Logout Admin)", use_container_width=True):
+    if st.session_state.logged_in:
+        st.success(f"Aktif: **{st.session_state.username}** ({st.session_state.role})")
+        if st.button("Keluar (Logout)", use_container_width=True):
+            st.session_state.logged_in = False
             st.session_state.is_admin = False
+            st.session_state.username = ""
+            st.session_state.role = ""
             st.rerun()
     else:
-        with st.expander("Login Admin"):
-            pwd = st.text_input("Kata Sandi", type="password", key="admin_pwd_input")
-            if st.button("Masuk Admin", use_container_width=True):
-                if pwd == st.secrets.get("admin_password", "Bulungan2026!"):
+        with st.expander("Login Admin / Petugas"):
+            in_user = st.text_input("Username")
+            in_pass = st.text_input("Kata Sandi", type="password")
+            if st.button("Masuk", use_container_width=True):
+                df_u = get_users()
+                match = df_u[(df_u["username"] == in_user.strip()) & (df_u["password"] == in_pass.strip())]
+                if not match.empty:
+                    st.session_state.logged_in = True
                     st.session_state.is_admin = True
+                    st.session_state.username = match.iloc[0]["username"]
+                    st.session_state.role = match.iloc[0]["role"]
                     st.rerun()
                 else:
-                    st.error("Kata sandi salah.")
+                    st.error("Username atau Kata Sandi salah!")
 
     st.divider()
     st.caption("Terhubung ke Google Sheets")
@@ -519,3 +558,34 @@ elif page == "Petunjuk":
     3. **Penyimpanan Permanen**: Seluruh data yang diinput otomatis tersimpan ke **Google Sheets** Satuan Polisi Pamong Praja Kabupaten Bulungan.
     """)
 
+elif page == "Kelola Akun":
+    if st.session_state.logged_in and st.session_state.role == "admin":
+        st.markdown('<div class="section-title">Kelola Akun Rekan Kerja</div>', unsafe_allow_html=True)
+        st.write("Tambahkan akun baru untuk rekan kerja agar dapat masuk dan menginput kegiatan.")
+
+        with st.form("form_tambah_user", clear_on_submit=True):
+            new_user = st.text_input("Username Baru")
+            new_pass = st.text_input("Kata Sandi Baru", type="password")
+            submit_user = st.form_submit_button("Simpan Akun User")
+
+            if submit_user:
+                if new_user.strip() and new_pass.strip():
+                    df_u = get_users()
+                    if new_user.strip() in df_u["username"].values:
+                        st.warning("Username sudah digunakan. Silakan pilih nama lain.")
+                    else:
+                        new_row = pd.DataFrame([{
+                            "username": new_user.strip(),
+                            "password": new_pass.strip(),
+                            "role": "user"
+                        }])
+                        df_u = pd.concat([df_u, new_row], ignore_index=True)
+                        save_users(df_u)
+                        st.success(f"Akun **{new_user.strip()}** berhasil dibuat sebagai User!")
+                else:
+                    st.error("Username dan Kata Sandi wajib diisi.")
+
+        st.markdown('<div class="section-title">Daftar Akun Terdaftar</div>', unsafe_allow_html=True)
+        df_daftar = get_users()
+        if not df_daftar.empty:
+            st.dataframe(df_daftar[["username", "role"]], use_container_width=True, hide_index=True)
