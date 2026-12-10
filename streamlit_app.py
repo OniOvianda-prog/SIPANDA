@@ -582,6 +582,7 @@ elif page == "Kelola Akun":
                         df_u = pd.concat([df_u, new_row], ignore_index=True)
                         save_users(df_u)
                         st.success(f"Akun **{new_user.strip()}** berhasil dibuat sebagai User!")
+                        st.rerun()
                 else:
                     st.error("Username dan Kata Sandi wajib diisi.")
 
@@ -589,3 +590,40 @@ elif page == "Kelola Akun":
         df_daftar = get_users()
         if not df_daftar.empty:
             st.dataframe(df_daftar[["username", "role"]], use_container_width=True, hide_index=True)
+
+            st.divider()
+            col_ubah, col_hapus = st.columns(2)
+
+            with col_ubah:
+                st.markdown('<div class="section-title">Ubah Kata Sandi</div>', unsafe_allow_html=True)
+                with st.form("form_ubah_sandi", clear_on_submit=True):
+                    pilih_user_ubah = st.selectbox("Pilih Akun", df_daftar["username"].tolist(), key="ubah_u")
+                    sandi_baru = st.text_input("Kata Sandi Baru", type="password", key="ubah_p")
+                    btn_ubah = st.form_submit_button("Perbarui Kata Sandi")
+
+                    if btn_ubah:
+                        if sandi_baru.strip():
+                            df_u = get_users()
+                            df_u.loc[df_u["username"] == pilih_user_ubah, "password"] = sandi_baru.strip()
+                            save_users(df_u)
+                            st.success(f"Kata sandi untuk **{pilih_user_ubah}** berhasil diperbarui!")
+                        else:
+                            st.error("Kata sandi baru tidak boleh kosong.")
+
+            with col_hapus:
+                st.markdown('<div class="section-title">Hapus Akun User</div>', unsafe_allow_html=True)
+                akun_user_saja = df_daftar[df_daftar["role"] != "admin"]["username"].tolist()
+                if akun_user_saja:
+                    with st.form("form_hapus_akun"):
+                        pilih_user_hapus = st.selectbox("Pilih Akun User", akun_user_saja, key="hapus_u")
+                        btn_hapus = st.form_submit_button("Hapus Akun")
+
+                        if btn_hapus:
+                            df_u = get_users()
+                            df_u = df_u[df_u["username"] != pilih_user_hapus].reset_index(drop=True)
+                            save_users(df_u)
+                            st.success(f"Akun **{pilih_user_hapus}** berhasil dihapus!")
+                            st.rerun()
+                else:
+                    st.info("Belum ada akun user biasa yang dapat dihapus.")
+
