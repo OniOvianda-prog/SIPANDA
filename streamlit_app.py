@@ -497,7 +497,7 @@ elif page == "Daftar Perda & Perkada":
                 tahun = st.text_input("Tahun", value=str(date.today().year))
             with b:
                 tentang = st.text_input("Tentang / judul regulasi")
-            save = st.form_submit_button("Tambah regulasi", use_container_width=True)
+                save = st.form_submit_button("Tambah regulasi", use_container_width=True)
             if save:
                 if not tentang.strip():
                     st.error("Judul regulasi wajib diisi.")
@@ -512,28 +512,32 @@ elif page == "Daftar Perda & Perkada":
                     }])
                     updated_laws = pd.concat([laws, new_law], ignore_index=True)
                     save_laws(updated_laws)
+                    st.session_state.data_laws = get_laws()
+                    laws = st.session_state.data_laws
                     st.success("Regulasi ditambahkan ke Google Sheets.")
-                    st.rerun()
+
     st.markdown("### Regulasi terdaftar")
     if laws.empty:
         st.info("Belum ada regulasi.")
     else:
-            laws_tampil = laws.copy().reset_index(drop=True)
-            laws_tampil["No"] = range(1, len(laws_tampil) + 1)
-            st.dataframe(laws_tampil[["No", "jenis", "nomor", "tahun", "tentang"]], hide_index=True)
-            if st.session_state.is_admin:
-                pilihan_no = st.selectbox("Pilih nomor urut regulasi untuk dihapus", laws_tampil["No"].tolist(), key="hapus_regulasi_select")
-                if st.button("Hapus regulasi terpilih"):
-                    delid = int(laws_tampil.loc[laws_tampil["No"] == pilihan_no, "id"].iloc[0])
-                    remaining_laws = laws[laws["id"] != delid].copy()
-                    save_laws(remaining_laws)
-                    if not acts.empty:
-                        acts_copy = acts.copy()
-                        acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
-                        acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
+        laws_tampil = laws.copy().reset_index(drop=True)
+        laws_tampil["No"] = range(1, len(laws_tampil) + 1)
+        st.dataframe(laws_tampil[["No", "jenis", "nomor", "tahun", "tentang"]], hide_index=True)
+        if st.session_state.is_admin:
+            pilihan_no = st.selectbox("Pilih nomor urut regulasi untuk dihapus", laws_tampil["No"].tolist(), key="hapus_regulasi_select")
+            if st.button("Hapus regulasi terpilih"):
+                delid = int(laws_tampil.loc[laws_tampil["No"] == pilihan_no, "id"].iloc[0])
+                remaining_laws = laws[laws["id"] != delid].copy()
+                save_laws(remaining_laws)
+                st.session_state.data_laws = get_laws()
+                laws = st.session_state.data_laws
+                if not acts.empty:
+                    acts_copy = acts.copy()
+                    acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
+                    acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
                     save_activities(acts_copy)
+                    st.session_state.data_acts = get_activities(laws)
                 st.success("Regulasi dihapus. Data kegiatan tetap tersimpan.")
-                st.rerun()
 
 elif page == "Laporan & Ekspor":
     st.markdown('<div class="section-title">Laporan dan ekspor data</div>', unsafe_allow_html=True)
