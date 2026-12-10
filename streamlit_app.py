@@ -77,7 +77,7 @@ ACT_COLS = [
 
 def get_laws():
     try:
-        df = gs_conn.read(worksheet="laws", ttl=0)
+        df = gs_conn.read(worksheet="laws", ttl=10)
         if df is None or df.empty:
             return pd.DataFrame(columns=LAW_COLS)
         df = df.dropna(how="all")
@@ -97,7 +97,7 @@ def get_laws():
 
 def get_activities(laws_df=None):
     try:
-        df = gs_conn.read(worksheet="activities", ttl=0)
+        df = gs_conn.read(worksheet="activities", ttl=10)
         if df is None or df.empty:
             return pd.DataFrame(columns=ACT_COLS)
         df = df.dropna(how="all")
@@ -128,12 +128,16 @@ def get_activities(laws_df=None):
         return pd.DataFrame(columns=ACT_COLS)
 
 def save_laws(df):
-    out = df[LAW_COLS].copy() if not df.empty else pd.DataFrame(columns=LAW_COLS)
+    if df is None or df.empty:
+        return
+    out = df[LAW_COLS].copy()
     gs_conn.update(worksheet="laws", data=out)
+    st.cache_data.clear()
 
 def save_activities(df):
     out = df[ACT_COLS].copy() if not df.empty else pd.DataFrame(columns=ACT_COLS)
     gs_conn.update(worksheet="activities", data=out)
+    st.cache_data.clear()
 USER_COLS = ["username", "password", "role"]
 
 def get_users():
