@@ -520,7 +520,7 @@ elif page == "Daftar Perda & Perkada":
     else:
             laws_tampil = laws.copy().reset_index(drop=True)
             laws_tampil["No"] = range(1, len(laws_tampil) + 1)
-            st.dataframe(laws_tampil[["No", "jenis", "nomor", "tahun", "tentang"]], use_container_width=True, hide_index=True)
+            st.dataframe(laws_tampil[["No", "jenis", "nomor", "tahun", "tentang"]], hide_index=True)
             if st.session_state.is_admin:
                 pilihan_no = st.selectbox("Pilih nomor urut regulasi untuk dihapus", laws_tampil["No"].tolist(), key="hapus_regulasi_select")
                 if st.button("Hapus regulasi terpilih"):
