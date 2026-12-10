@@ -132,12 +132,10 @@ def save_laws(df):
         return
     out = df[LAW_COLS].copy()
     gs_conn.update(worksheet="laws", data=out)
-    st.cache_data.clear()
 
 def save_activities(df):
     out = df[ACT_COLS].copy() if not df.empty else pd.DataFrame(columns=ACT_COLS)
     gs_conn.update(worksheet="activities", data=out)
-    st.cache_data.clear()
 USER_COLS = ["username", "password", "role"]
 
 def get_users():
