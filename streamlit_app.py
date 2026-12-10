@@ -88,7 +88,10 @@ def get_laws():
         df["id"] = pd.to_numeric(df["id"], errors="coerce").fillna(0).astype(int)
         df["tahun"] = df["tahun"].fillna("").astype(str).str.replace(".0", "", regex=False)
         df["nomor"] = df["nomor"].fillna("").astype(str).str.replace(".0", "", regex=False)
-        return df.sort_values(by=["tahun", "nomor"], ascending=[False, True]).reset_index(drop=True)
+        df["_tahun_num"] = pd.to_numeric(df["tahun"], errors="coerce").fillna(0).astype(int)
+        df["_nomor_num"] = pd.to_numeric(df["nomor"], errors="coerce").fillna(0).astype(int)
+        df = df.sort_values(by=["_tahun_num", "_nomor_num"], ascending=[False, True]).drop(columns=["_tahun_num", "_nomor_num"])
+        return df.reset_index(drop=True)
     except Exception:
         return pd.DataFrame(columns=LAW_COLS)
 
