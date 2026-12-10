@@ -625,5 +625,8 @@ elif page == "Kelola Akun":
                             st.success(f"Akun **{pilih_user_hapus}** berhasil dihapus!")
                             st.rerun()
                 else:
-                    st.info("Belum ada akun user biasa yang dapat dihapus.")
+                    st.markdown(
+                        '<div style="background:#263b2c; color:#ffffff; padding:14px 16px; border-radius:10px; font-weight:600; font-size:14px;">Belum ada akun user biasa yang dapat dihapus.</div>',
+                        unsafe_allow_html=True
+                    )
 
