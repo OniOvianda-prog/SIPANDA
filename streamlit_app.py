@@ -505,16 +505,19 @@ elif page == "Daftar Perda & Perkada":
     if laws.empty:
         st.info("Belum ada regulasi.")
     else:
-        st.dataframe(laws[["id", "jenis", "nomor", "tahun", "tentang"]], use_container_width=True, hide_index=True)
-        if st.session_state.is_admin:
-            delid = st.selectbox("Pilih ID regulasi untuk dihapus", laws.id.astype(int).tolist())
-            if st.button("Hapus regulasi terpilih"):
-                remaining_laws = laws[laws["id"] != int(delid)].copy()
-                save_laws(remaining_laws)
-                if not acts.empty:
-                    acts_copy = acts.copy()
-                    acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
-                    acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
+            laws_tampil = laws.copy().reset_index(drop=True)
+            laws_tampil["No"] = range(1, len(laws_tampil) + 1)
+            st.dataframe(laws_tampil[["No", "jenis", "nomor", "tahun", "tentang"]], use_container_width=True, hide_index=True)
+            if st.session_state.is_admin:
+                pilihan_no = st.selectbox("Pilih nomor urut regulasi untuk dihapus", laws_tampil["No"].tolist())
+                if st.button("Hapus regulasi terpilih"):
+                    delid = int(laws_tampil.loc[laws_tampil["No"] == pilihan_no, "id"].iloc[0])
+                    remaining_laws = laws[laws["id"] != delid].copy()
+                    save_laws(remaining_laws)
+                    if not acts.empty:
+                        acts_copy = acts.copy()
+                        acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
+                        acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
                     save_activities(acts_copy)
                 st.success("Regulasi dihapus. Data kegiatan tetap tersimpan.")
                 st.rerun()
