@@ -132,10 +132,16 @@ def save_laws(df):
         return
     out = df[LAW_COLS].copy()
     gs_conn.update(worksheet="laws", data=out)
+    if "data_laws" in st.session_state:
+        del st.session_state["data_laws"]
+    if "data_acts" in st.session_state:
+        del st.session_state["data_acts"]
 
 def save_activities(df):
     out = df[ACT_COLS].copy() if not df.empty else pd.DataFrame(columns=ACT_COLS)
     gs_conn.update(worksheet="activities", data=out)
+    if "data_acts" in st.session_state:
+        del st.session_state["data_acts"]
 USER_COLS = ["username", "password", "role"]
 
 def get_users():
@@ -317,8 +323,13 @@ with st.sidebar:
     st.caption("Terhubung ke Google Sheets")
     st.caption("Created By Oni Ovianda,S.H")
 
-laws = get_laws()
-acts = get_activities(laws)
+if "data_laws" not in st.session_state:
+    st.session_state.data_laws = get_laws()
+if "data_acts" not in st.session_state:
+    st.session_state.data_acts = get_activities(st.session_state.data_laws)
+
+laws = st.session_state.data_laws
+acts = st.session_state.data_acts
 
 if page == "Dashboard":
     st.markdown('<div class="section-title">Ringkasan kinerja</div>', unsafe_allow_html=True)
