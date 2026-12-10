@@ -473,7 +473,7 @@ elif page == "Data Kegiatan":
         view = acts.copy()
         if q:
             view = view[view.astype(str).apply(lambda col: col.str.contains(q, case=False, na=False)).any(axis=1)]
-            st.dataframe(view[["id", "tanggal", "nama", "lokasi", "jenis_kegiatan", "regulasi", "peserta", "target_peserta", "anggaran", "realisasi_keuangan", "catatan", "petugas"]], hide_index=True)
+        st.table(view[["id", "tanggal", "nama", "lokasi", "jenis_kegiatan", "regulasi", "peserta", "target_peserta", "anggaran", "realisasi_keuangan", "catatan", "petugas"]])
         if st.session_state.is_admin:
             st.markdown("### Detail / hapus data")
             ids = view["id"].astype(int).tolist()
