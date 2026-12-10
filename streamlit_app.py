@@ -77,7 +77,7 @@ ACT_COLS = [
 
 def get_laws():
     try:
-        df = gs_conn.read(worksheet="laws", ttl=10)
+        df = gs_conn.read(worksheet="laws", ttl=60)
         if df is None or df.empty:
             return pd.DataFrame(columns=LAW_COLS)
         df = df.dropna(how="all")
@@ -97,7 +97,7 @@ def get_laws():
 
 def get_activities(laws_df=None):
     try:
-        df = gs_conn.read(worksheet="activities", ttl=10)
+        df = gs_conn.read(worksheet="activities", ttl=60)
         if df is None or df.empty:
             return pd.DataFrame(columns=ACT_COLS)
         df = df.dropna(how="all")
