@@ -63,6 +63,15 @@ div[data-testid="stDownloadButton"] > button:hover {background:#344d36 !importan
 div[data-testid="stDownloadButton"] > button * {color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;}
 [data-testid="stVegaLiteChart"] {background:transparent !important; border:1px solid #d5d9ce !important; border-radius:12px !important; padding:12px !important;}
 [data-testid="stVegaLiteChart"] canvas, [data-testid="stVegaLiteChart"] svg {background:transparent !important; filter:invert(0.88) hue-rotate(180deg) !important;}
+[data-testid="stTable"] table, [data-testid="stTable"] th, [data-testid="stTable"] td {
+    color: #1a241d !important;
+    background-color: #ffffff !important;
+}
+[data-testid="stTable"] th {
+    background-color: #e6efe8 !important;
+    font-weight: 700 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
