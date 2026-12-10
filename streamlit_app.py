@@ -105,6 +105,7 @@ def get_activities(laws_df=None):
             if c not in df.columns:
                 df[c] = ""
         df = df[ACT_COLS]
+        df["petugas"] = df["petugas"].fillna("-").astype(str).replace(["", "nan", "None"], "-")
         df["id"] = pd.to_numeric(df["id"], errors="coerce").fillna(0).astype(int)
         for num_col in ["peserta", "target_peserta", "target_kegiatan"]:
             df[num_col] = pd.to_numeric(df[num_col], errors="coerce").fillna(0).astype(int)
