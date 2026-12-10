@@ -138,6 +138,7 @@ def save_activities(df):
     gs_conn.update(worksheet="activities", data=out)
 USER_COLS = ["username", "password", "role"]
 
+@st.cache_data(ttl=60)
 def get_users():
     try:
         df = gs_conn.read(worksheet="Users", ttl=0)
@@ -158,6 +159,7 @@ def get_users():
 def save_users(df):
     out = df[USER_COLS].copy() if not df.empty else pd.DataFrame(columns=USER_COLS)
     gs_conn.update(worksheet="Users", data=out)
+    get_users.clear()
 
 def rupiah(v):
     try:
