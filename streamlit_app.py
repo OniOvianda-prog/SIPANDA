@@ -72,7 +72,7 @@ LAW_COLS = ["id", "jenis", "nomor", "tahun", "tentang"]
 ACT_COLS = [
     "id", "tanggal", "nama", "lokasi", "jenis_kegiatan", "law_id", "regulasi",
     "peserta", "target_peserta", "target_kegiatan", "anggaran",
-    "realisasi_keuangan", "catatan", "foto"
+    "realisasi_keuangan", "catatan", "foto", "petugas"
 ]
 
 def get_laws():
@@ -454,10 +454,12 @@ elif page == "Input Kegiatan" and st.session_state.is_admin:
                     "anggaran": float(anggaran),
                     "realisasi_keuangan": float(realisasi),
                     "catatan": catatan,
-                    "foto": foto_path
+                    "foto": foto_path,
+                    "petugas": st.session_state.username
                 }])
                 updated_acts = pd.concat([acts, new_row], ignore_index=True)
                 save_activities(updated_acts)
+                st.session_state.data_acts = get_activities(laws)
                 st.success("Kegiatan berhasil disimpan secara permanen ke Google Sheets.")
                 st.rerun()
 
@@ -470,7 +472,7 @@ elif page == "Data Kegiatan":
         view = acts.copy()
         if q:
             view = view[view.astype(str).apply(lambda col: col.str.contains(q, case=False, na=False)).any(axis=1)]
-        st.dataframe(view[["id", "tanggal", "nama", "lokasi", "jenis_kegiatan", "regulasi", "peserta", "target_peserta", "anggaran", "realisasi_keuangan", "catatan"]], use_container_width=True, hide_index=True)
+            st.dataframe(view[["id", "tanggal", "nama", "lokasi", "jenis_kegiatan", "regulasi", "peserta", "target_peserta", "anggaran", "realisasi_keuangan", "catatan", "petugas"]], use_container_width=True, hide_index=True)
         if st.session_state.is_admin:
             st.markdown("### Detail / hapus data")
             ids = view["id"].astype(int).tolist()
