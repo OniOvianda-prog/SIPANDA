@@ -71,6 +71,10 @@ div[data-testid="stDownloadButton"] > button * {color:#ffffff !important; -webki
     background-color: #e6efe8 !important;
     font-weight: 700 !important;
 }
+[data-testid="stAlert"], [data-testid="stAlert"] *, [data-testid="stAlertContainer"], [data-testid="stAlertContainer"] *, div[role="alert"], div[role="alert"] * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
 
 </style>
 """, unsafe_allow_html=True)
@@ -524,9 +528,11 @@ elif page == "Daftar Perda & Perkada":
                     }])
                     updated_laws = pd.concat([laws, new_law], ignore_index=True)
                     save_laws(updated_laws)
+                    st.cache_data.clear()
                     st.session_state.data_laws = get_laws()
                     laws = st.session_state.data_laws
                     st.success("Regulasi ditambahkan ke Google Sheets.")
+                    st.rerun()
 
     st.markdown("### Regulasi terdaftar")
     if laws.empty:
