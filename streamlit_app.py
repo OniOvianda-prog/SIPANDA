@@ -552,6 +552,8 @@ elif page == "Daftar Perda & Perkada":
                     save_activities(acts_copy)
                     st.session_state.data_acts = get_activities(laws)
                     st.success("Regulasi dihapus. Data kegiatan tetap tersimpan.")
+                    st.cache_data.clear()
+                    st.rerun()
 
 elif page == "Laporan & Ekspor":
     st.markdown('<div class="section-title">Laporan dan ekspor data</div>', unsafe_allow_html=True)
