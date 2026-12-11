@@ -553,6 +553,7 @@ elif page == "Daftar Perda & Perkada":
                     st.session_state.data_acts = get_activities(laws)
                     st.success("Regulasi dihapus. Data kegiatan tetap tersimpan.")
                     st.cache_data.clear()
+                    st.session_state.data_laws = get_laws()
                     st.rerun()
 
 elif page == "Laporan & Ekspor":
