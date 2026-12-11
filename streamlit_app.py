@@ -53,7 +53,7 @@ div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hove
 div[data-testid="stForm"] {background:#ffffff !important;padding:18px;border-radius:16px;border:1px solid #d5decb;}
 div[data-testid="stForm"] label, div[data-testid="stForm"] p, .stApp label, .stApp h2, .stApp h3 {color:#263b2c !important; font-weight:600;}
 div[data-testid="stForm"] input, div[data-testid="stForm"] textarea, div[data-testid="stForm"] [data-baseweb="select"] > div {background-color:#f9faf7 !important; color:#1f2e23 !important; border-color:#cbd4c4 !important;}
-[data-testid="stAlert"] p {color:#1f2e23 !important;}
+[data-testid="stAlert"] p {color:#ffffff !important;}
 small {color:#6f7a6b !important;}
 div.stButton > button p, div[data-testid="stFormSubmitButton"] > button p {color:#ffffff !important;}
 div[data-testid="stForm"] [data-testid="stFileUploader"] button, div[data-testid="stForm"] [data-testid="stFileUploader"] button * {color:#ffffff !important; border-color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;}
