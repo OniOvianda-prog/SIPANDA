@@ -544,11 +544,13 @@ elif page == "Daftar Perda & Perkada":
                 st.session_state.data_laws = get_laws()
                 laws = st.session_state.data_laws
                 if not acts.empty:
-                    acts_copy = acts.copy()
-                    acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
-                    acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
-                    save_activities(acts_copy)
-                    st.session_state.data_acts = get_activities(laws)
+                acts_copy = acts.copy()
+                acts_copy["law_id"] = acts_copy["law_id"].astype(object)
+                acts_copy["regulasi"] = acts_copy["regulasi"].astype(object)
+                acts_copy.loc[acts_copy["law_id"].astype(str) == str(delid), "law_id"] = ""
+                acts_copy.loc[acts_copy["law_id"] == "", "regulasi"] = "Belum ditautkan"
+                save_activities(acts_copy)
+                st.session_state.data_acts = get_activities(laws)
                 st.success("Regulasi dihapus. Data kegiatan tetap tersimpan.")
 
 elif page == "Laporan & Ekspor":
