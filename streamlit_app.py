@@ -35,19 +35,26 @@ def proses_foto_galeri(file_gambar):
     img = Image.open(file_gambar)
     if img.mode in ("RGBA", "P"):
         img = img.convert("RGB")
-    img.thumbnail((480, 480))
-    q = 55
+    img.thumbnail((1000, 1000))
+    q = 80
     while True:
         buf = io.BytesIO()
         img.save(buf, format="JPEG", quality=q, optimize=True)
         b64_str = base64.b64encode(buf.getvalue()).decode("utf-8")
         hasil = f"data:image/jpeg;base64,{b64_str}"
-        if len(hasil) <= 45000 or q <= 20:
-            return hasil
+        if len(hasil) <= 175000 or q <= 35:
+            break
         q -= 10
+    chunk = 44000
+    return [
+        hasil[0:chunk],
+        hasil[chunk:chunk*2],
+        hasil[chunk*2:chunk*3],
+        hasil[chunk*3:chunk*4]
+    ]
 
 def get_galeri():
-    cols = ["tanggal", "judul", "lokasi", "link_foto"]
+    cols = ["tanggal", "judul", "lokasi", "link_foto", "part2", "part3", "part4"]
     try:
         df = gs_conn.read(worksheet="Galeri", ttl=0)
         if df is None or df.empty:
@@ -56,7 +63,14 @@ def get_galeri():
         for c in cols:
             if c not in df.columns:
                 df[c] = ""
-        return df[cols].fillna("")
+        df = df[cols].fillna("")
+        df["link_foto"] = (
+            df["link_foto"].astype(str)
+            + df["part2"].astype(str)
+            + df["part3"].astype(str)
+            + df["part4"].astype(str)
+        )
+        return df
     except Exception:
         return pd.DataFrame(columns=cols)
 
@@ -767,26 +781,57 @@ elif page == "Kelola Galeri" and st.session_state.role == "admin":
 
         if simpan_g:
             if file_g is not None and judul_g.strip():
-                with st.spinner("Mengunggah foto ke ImgBB..."):
-                    url_foto = proses_foto_galeri(file_g)
-                if url_foto:
-                    df_lama = get_galeri()
-                    baris_baru = pd.DataFrame([{
-                        "tanggal": tgl_g.strftime("%d/%m/%Y"),
-                        "judul": judul_g.strip(),
-                        "lokasi": lokasi_g.strip(),
-                        "link_foto": url_foto
-                    }])
-                    df_update = pd.concat([df_lama, baris_baru], ignore_index=True)
-                    gs_conn.update(worksheet="Galeri", data=df_update)
-                    st.success("Foto berhasil ditambahkan dan langsung tampil di Dashboard!")
-                    st.rerun()
+                with st.spinner("Memproses foto kualitas HD..."):
+                    bagian_foto = proses_foto_galeri(file_g)
+                df_raw = gs_conn.read(worksheet="Galeri", ttl=0)
+                cols = ["tanggal", "judul", "lokasi", "link_foto", "part2", "part3", "part4"]
+                if df_raw is None or df_raw.empty:
+                    df_raw = pd.DataFrame(columns=cols)
                 else:
-                    st.error("Gagal mengunggah foto ke ImgBB. Cek API Key Anda.")
+                    df_raw = df_raw.dropna(how="all")
+                    for c in cols:
+                        if c not in df_raw.columns:
+                            df_raw[c] = ""
+                    df_raw = df_raw[cols].fillna("")
+
+                baris_baru = pd.DataFrame([{
+                    "tanggal": tgl_g.strftime("%d/%m/%Y"),
+                    "judul": judul_g.strip(),
+                    "lokasi": lokasi_g.strip(),
+                    "link_foto": bagian_foto[0],
+                    "part2": bagian_foto[1],
+                    "part3": bagian_foto[2],
+                    "part4": bagian_foto[3]
+                }])
+                df_update = pd.concat([df_raw, baris_baru], ignore_index=True)
+                gs_conn.update(worksheet="Galeri", data=df_update)
+                st.success("Foto kualitas HD berhasil ditambahkan ke Galeri Dashboard!")
+                st.rerun()
             else:
                 st.warning("Judul foto dan file gambar wajib diisi.")
 
-    st.markdown("### Daftar Foto di Galeri Saat Ini")
+    st.markdown("### Kelola & Hapus Foto Galeri")
     df_galeri_admin = get_galeri()
-    if not df_galeri_admin.empty:
-        st.dataframe(df_galeri_admin, use_container_width=True, hide_index=True)
+    if df_galeri_admin.empty:
+        st.info("Belum ada foto di galeri.")
+    else:
+        for idx, row in df_galeri_admin.iterrows():
+            c1, c2, c3 = st.columns([1.2, 3.8, 1])
+            with c1:
+                if str(row["link_foto"]).strip():
+                    st.image(str(row["link_foto"]).strip(), use_container_width=True)
+            with c2:
+                st.markdown(f"**{row['judul']}**")
+                st.caption(f"Lokasi: {row['lokasi']} | Tanggal: {row['tanggal']}")
+            with c3:
+                if st.button("Hapus", key=f"hapus_galeri_{idx}"):
+                    df_raw = gs_conn.read(worksheet="Galeri", ttl=0).dropna(how="all")
+                    df_sisa = df_raw.drop(index=idx).reset_index(drop=True)
+                    cols = ["tanggal", "judul", "lokasi", "link_foto", "part2", "part3", "part4"]
+                    for c in cols:
+                        if c not in df_sisa.columns:
+                            df_sisa[c] = ""
+                    gs_conn.update(worksheet="Galeri", data=df_sisa[cols].fillna(""))
+                    st.success("Foto berhasil dihapus!")
+                    st.rerun()
+            st.divider()
