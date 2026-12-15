@@ -35,8 +35,8 @@ def upload_ke_imgbb(file_gambar):
     url = f"https://{domain_api}/1/upload"
     response = requests.post(url, data={"key": api_key, "image": gambar_base64})
     if response.status_code == 200:
-    data_res = response.json()["data"]
-    return data_res.get("display_url") or data_res.get("url")
+        data_res = response.json()["data"]
+        return data_res.get("display_url") or data_res.get("url")
     return None
 
 def get_galeri():
