@@ -56,7 +56,7 @@ def proses_foto_galeri(file_gambar):
 def get_galeri():
     cols = ["tanggal", "judul", "lokasi", "link_foto", "part2", "part3", "part4"]
     try:
-        df = gs_conn.read(worksheet="Galeri", ttl=0)
+        df = gs_conn.read(worksheet="Galeri", ttl=10)
         if df is None or df.empty:
             return pd.DataFrame(columns=cols)
         df = df.dropna(how="all")
@@ -783,7 +783,7 @@ elif page == "Kelola Galeri" and st.session_state.role == "admin":
             if file_g is not None and judul_g.strip():
                 with st.spinner("Memproses foto kualitas HD..."):
                     bagian_foto = proses_foto_galeri(file_g)
-                df_raw = gs_conn.read(worksheet="Galeri", ttl=0)
+                df_raw = gs_conn.read(worksheet="Galeri", ttl=10)
                 cols = ["tanggal", "judul", "lokasi", "link_foto", "part2", "part3", "part4"]
                 if df_raw is None or df_raw.empty:
                     df_raw = pd.DataFrame(columns=cols)
@@ -805,8 +805,10 @@ elif page == "Kelola Galeri" and st.session_state.role == "admin":
                 }])
                 df_update = pd.concat([df_raw, baris_baru], ignore_index=True)
                 gs_conn.update(worksheet="Galeri", data=df_update)
+                st.cache_data.clear()
                 st.success("Foto kualitas HD berhasil ditambahkan ke Galeri Dashboard!")
                 st.rerun()
+
             else:
                 st.warning("Judul foto dan file gambar wajib diisi.")
 
@@ -825,13 +827,14 @@ elif page == "Kelola Galeri" and st.session_state.role == "admin":
                 st.caption(f"Lokasi: {row['lokasi']} | Tanggal: {row['tanggal']}")
             with c3:
                 if st.button("Hapus", key=f"hapus_galeri_{idx}"):
-                    df_raw = gs_conn.read(worksheet="Galeri", ttl=0).dropna(how="all")
+                    df_raw = gs_conn.read(worksheet="Galeri", ttl=10).dropna(how="all")
                     df_sisa = df_raw.drop(index=idx).reset_index(drop=True)
                     cols = ["tanggal", "judul", "lokasi", "link_foto", "part2", "part3", "part4"]
                     for c in cols:
                         if c not in df_sisa.columns:
                             df_sisa[c] = ""
                     gs_conn.update(worksheet="Galeri", data=df_sisa[cols].fillna(""))
+                    st.cache_data.clear()
                     st.success("Foto berhasil dihapus!")
                     st.rerun()
             st.divider()
