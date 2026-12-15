@@ -28,16 +28,18 @@ def get_img_base64(filename):
     if path.exists():
         return base64.b64encode(path.read_bytes()).decode()
     return ""
-def upload_ke_imgbb(file_gambar):
-    api_key = st.secrets.get("imgbb_api_key") or st.secrets["connections"]["gsheets"]["imgbb_api_key"]
-    gambar_base64 = base64.b64encode(file_gambar.getvalue()).decode("utf-8")
-    domain_api = "api." + "imgbb" + ".com"
-    url = f"https://{domain_api}/1/upload"
-    response = requests.post(url, data={"key": api_key, "image": gambar_base64})
-    if response.status_code == 200:
-        data_res = response.json()["data"]
-        return data_res.get("display_url") or data_res.get("url")
-    return None
+from PIL import Image
+import io
+
+def proses_foto_galeri(file_gambar):
+    img = Image.open(file_gambar)
+    if img.mode in ("RGBA", "P"):
+        img = img.convert("RGB")
+    img.thumbnail((800, 800))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=70, optimize=True)
+    b64_str = base64.b64encode(buf.getvalue()).decode("utf-8")
+    return f"data:image/jpeg;base64,{b64_str}"
 
 def get_galeri():
     cols = ["tanggal", "judul", "lokasi", "link_foto"]
@@ -761,7 +763,7 @@ elif page == "Kelola Galeri" and st.session_state.role == "admin":
         if simpan_g:
             if file_g is not None and judul_g.strip():
                 with st.spinner("Mengunggah foto ke ImgBB..."):
-                    url_foto = upload_ke_imgbb(file_g)
+                    url_foto = proses_foto_galeri(file_g)
                 if url_foto:
                     df_lama = get_galeri()
                     baris_baru = pd.DataFrame([{
