@@ -35,11 +35,16 @@ def proses_foto_galeri(file_gambar):
     img = Image.open(file_gambar)
     if img.mode in ("RGBA", "P"):
         img = img.convert("RGB")
-    img.thumbnail((800, 800))
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=70, optimize=True)
-    b64_str = base64.b64encode(buf.getvalue()).decode("utf-8")
-    return f"data:image/jpeg;base64,{b64_str}"
+    img.thumbnail((480, 480))
+    q = 55
+    while True:
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=q, optimize=True)
+        b64_str = base64.b64encode(buf.getvalue()).decode("utf-8")
+        hasil = f"data:image/jpeg;base64,{b64_str}"
+        if len(hasil) <= 45000 or q <= 20:
+            return hasil
+        q -= 10
 
 def get_galeri():
     cols = ["tanggal", "judul", "lokasi", "link_foto"]
