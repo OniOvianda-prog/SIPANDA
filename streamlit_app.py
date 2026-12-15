@@ -76,27 +76,39 @@ div[data-testid="stDownloadButton"] > button * {color:#ffffff !important; -webki
     -webkit-text-fill-color: #ffffff !important;
 }
 
-/* Menargetkan seluruh pop-up kalender (popover / dialog) dan isi tombol tanggalnya */
-div[data-baseweb="popover"] div[data-baseweb="calendar"],
-div[role="dialog"] div[data-baseweb="calendar"],
-div[data-baseweb="calendar"] {
-    background-color: #262730 !important;
-}
-
-div[data-baseweb="calendar"] button,
-div[data-baseweb="calendar"] div[role="gridcell"],
-div[data-baseweb="calendar"] div[role="gridcell"] *,
-div[data-baseweb="calendar"] span,
-div[data-baseweb="calendar"] div {
+/* Memaksa seluruh isi pop-up kalender (portal/popover/dialog) menjadi putih terang */
+div[data-baseweb="popover"],
+div[data-baseweb="popover"] *,
+div[data-baseweb="calendar"],
+div[data-baseweb="calendar"] *,
+div[role="dialog"],
+div[role="dialog"] * {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
 }
 
-/* Angka tanggal bulan lain agar tetap terbaca namun sedikit redup */
+/* Mengatur warna latar belakang kotak kalender agar gelap & kontras */
+div[data-baseweb="popover"] > div,
+div[data-baseweb="calendar"],
+div[role="dialog"] {
+    background-color: #262730 !important;
+}
+
+/* Mencerahkan angka tanggal di luar bulan aktif agar sedikit redup namun tetap terbaca */
 div[data-baseweb="calendar"] [aria-disabled="true"],
-div[data-baseweb="calendar"] [aria-disabled="true"] * {
+div[data-baseweb="calendar"] [aria-disabled="true"] *,
+div[data-baseweb="popover"] [aria-disabled="true"],
+div[data-baseweb="popover"] [aria-disabled="true"] * {
     color: #9e9e9e !important;
     -webkit-text-fill-color: #9e9e9e !important;
+}
+
+/* Memperjelas teks placeholder di kolom input agar tidak pudar */
+div[data-testid="stForm"] input::placeholder,
+div[data-testid="stForm"] textarea::placeholder {
+    color: #6f7a6b !important;
+    -webkit-text-fill-color: #6f7a6b !important;
+    opacity: 1 !important;
 }
 
 </style>
