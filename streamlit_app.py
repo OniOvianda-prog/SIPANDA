@@ -29,7 +29,8 @@ def get_img_base64(filename):
         return base64.b64encode(path.read_bytes()).decode()
     return ""
 def upload_ke_imgbb(file_gambar):
-    api_key = st.secrets["imgbb_api_key"]
+    api_key = st.secrets.get("imgbb_api_key") or st.secrets["connections"]["gsheets"]["imgbb_api_key"]
+    gambar_base64 = base64.b64encode(file_gambar.getvalue()).decode("utf-8")
     domain_api = "api." + "imgbb" + ".com"
     url = f"https://{domain_api}/1/upload"
     response = requests.post(url, data={"key": api_key, "image": gambar_base64})
