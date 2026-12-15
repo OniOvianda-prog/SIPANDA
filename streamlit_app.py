@@ -76,6 +76,22 @@ div[data-testid="stDownloadButton"] > button * {color:#ffffff !important; -webki
     -webkit-text-fill-color: #ffffff !important;
 }
 
+/* Membuat angka tanggal dan teks di dalam kalender menjadi putih terang */
+div[data-baseweb="calendar"],
+div[data-baseweb="calendar"] * {
+    color: #ffffff !important;
+}
+
+/* Mencerahkan angka tanggal dari bulan sebelumnya/berikutnya agar tetap terbaca tapi sedikit redup */
+div[data-baseweb="calendar"] [aria-disabled="true"] {
+    color: #a0a0a0 !important;
+}
+
+/* Memastikan background kalender tetap gelap agar kontras dengan tulisan putih */
+div[data-baseweb="calendar"] {
+    background-color: #262730 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
