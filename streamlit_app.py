@@ -76,20 +76,27 @@ div[data-testid="stDownloadButton"] > button * {color:#ffffff !important; -webki
     -webkit-text-fill-color: #ffffff !important;
 }
 
-/* Membuat angka tanggal dan teks di dalam kalender menjadi putih terang */
-div[data-baseweb="calendar"],
-div[data-baseweb="calendar"] * {
-    color: #ffffff !important;
-}
-
-/* Mencerahkan angka tanggal dari bulan sebelumnya/berikutnya agar tetap terbaca tapi sedikit redup */
-div[data-baseweb="calendar"] [aria-disabled="true"] {
-    color: #a0a0a0 !important;
-}
-
-/* Memastikan background kalender tetap gelap agar kontras dengan tulisan putih */
+/* Menargetkan seluruh pop-up kalender (popover / dialog) dan isi tombol tanggalnya */
+div[data-baseweb="popover"] div[data-baseweb="calendar"],
+div[role="dialog"] div[data-baseweb="calendar"],
 div[data-baseweb="calendar"] {
     background-color: #262730 !important;
+}
+
+div[data-baseweb="calendar"] button,
+div[data-baseweb="calendar"] div[role="gridcell"],
+div[data-baseweb="calendar"] div[role="gridcell"] *,
+div[data-baseweb="calendar"] span,
+div[data-baseweb="calendar"] div {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Angka tanggal bulan lain agar tetap terbaca namun sedikit redup */
+div[data-baseweb="calendar"] [aria-disabled="true"],
+div[data-baseweb="calendar"] [aria-disabled="true"] * {
+    color: #9e9e9e !important;
+    -webkit-text-fill-color: #9e9e9e !important;
 }
 
 </style>
