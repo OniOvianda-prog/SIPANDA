@@ -6,6 +6,7 @@ import pandas as pd
 import altair as alt
 import io
 import base64
+import requests
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
