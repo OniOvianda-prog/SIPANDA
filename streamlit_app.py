@@ -28,6 +28,28 @@ def get_img_base64(filename):
     if path.exists():
         return base64.b64encode(path.read_bytes()).decode()
     return ""
+def upload_ke_imgbb(file_gambar):
+    api_key = st.secrets["imgbb_api_key"]
+    domain_api = "api." + "imgbb" + ".com"
+    url = f"https://{domain_api}/1/upload"
+    response = requests.post(url, data={"key": api_key, "image": gambar_base64})
+    if response.status_code == 200:
+        return response.json()["data"]["url"]
+    return None
+
+def get_galeri():
+    cols = ["tanggal", "judul", "lokasi", "link_foto"]
+    try:
+        df = gs_conn.read(worksheet="Galeri", ttl=0)
+        if df is None or df.empty:
+            return pd.DataFrame(columns=cols)
+        df = df.dropna(how="all")
+        for c in cols:
+            if c not in df.columns:
+                df[c] = ""
+        return df[cols].fillna("")
+    except Exception:
+        return pd.DataFrame(columns=cols)
 
 st.markdown("""
 <style>
@@ -339,6 +361,7 @@ with st.sidebar:
         menu_list = ["Dashboard", "Input Kegiatan", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"]
         if st.session_state.role == "admin":
             menu_list.append("Kelola Akun")
+            menu_list.append("Kelola Galeri")
     else:
         menu_list = ["Dashboard", "Data Kegiatan", "Daftar Perda & Perkada", "Laporan & Ekspor", "Petunjuk"]
 
@@ -453,6 +476,18 @@ if page == "Dashboard":
         st.info("Belum ada kegiatan. Mulai dengan menambahkan data melalui menu Input Kegiatan.")
     else:
         st.dataframe(acts[["tanggal", "nama", "lokasi", "regulasi", "peserta", "anggaran", "realisasi_keuangan"]].head(8), use_container_width=True, hide_index=True)
+    st.markdown("### Galeri Dokumentasi Pilihan")
+    df_galeri = get_galeri()
+    if df_galeri.empty:
+        st.info("Belum ada foto dokumentasi pilihan di galeri.")
+    else:
+        galeri_tampil = df_galeri.iloc[::-1].head(6)
+        g_cols = st.columns(3)
+        for idx, (_, row) in enumerate(galeri_tampil.iterrows()):
+            with g_cols[idx % 3]:
+                if str(row["link_foto"]).strip():
+                    st.image(str(row["link_foto"]).strip(), use_container_width=True)
+                    st.caption(f"**{row['judul']}** — {row['lokasi']} ({row['tanggal']})")
 elif page == "Input Kegiatan" and st.session_state.is_admin:
     st.markdown('<div class="section-title">Tambah kegiatan sosialisasi</div>', unsafe_allow_html=True)
     if laws.empty:
@@ -712,3 +747,37 @@ elif page == "Kelola Akun":
                         unsafe_allow_html=True
                     )
 
+elif page == "Kelola Galeri" and st.session_state.role == "admin":
+    st.markdown('<div class="section-title">Kelola Galeri Foto Dashboard</div>', unsafe_allow_html=True)
+    with st.form("form_upload_galeri", clear_on_submit=True):
+        tgl_g = st.date_input("Tanggal Kegiatan", value=date.today(), format="DD/MM/YYYY")
+        judul_g = st.text_input("Judul Foto / Kegiatan *")
+        lokasi_g = st.text_input("Lokasi Kegiatan")
+        file_g = st.file_uploader("Pilih Foto Pilihan (JPG/PNG)", type=["jpg", "jpeg", "png"])
+        simpan_g = st.form_submit_button("Unggah ke Galeri Dashboard")
+
+        if simpan_g:
+            if file_g is not None and judul_g.strip():
+                with st.spinner("Mengunggah foto ke ImgBB..."):
+                    url_foto = upload_ke_imgbb(file_g)
+                if url_foto:
+                    df_lama = get_galeri()
+                    baris_baru = pd.DataFrame([{
+                        "tanggal": tgl_g.strftime("%d/%m/%Y"),
+                        "judul": judul_g.strip(),
+                        "lokasi": lokasi_g.strip(),
+                        "link_foto": url_foto
+                    }])
+                    df_update = pd.concat([df_lama, baris_baru], ignore_index=True)
+                    gs_conn.update(worksheet="Galeri", data=df_update)
+                    st.success("Foto berhasil ditambahkan dan langsung tampil di Dashboard!")
+                    st.rerun()
+                else:
+                    st.error("Gagal mengunggah foto ke ImgBB. Cek API Key Anda.")
+            else:
+                st.warning("Judul foto dan file gambar wajib diisi.")
+
+    st.markdown("### Daftar Foto di Galeri Saat Ini")
+    df_galeri_admin = get_galeri()
+    if not df_galeri_admin.empty:
+        st.dataframe(df_galeri_admin, use_container_width=True, hide_index=True)
