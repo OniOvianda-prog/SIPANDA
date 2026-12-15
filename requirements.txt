@@ -4,3 +4,4 @@ reportlab
 openpyxl
 st-gsheets-connection
 requests
+Pillow
